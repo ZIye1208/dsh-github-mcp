@@ -23,7 +23,7 @@ Connect DSH to the **official GitHub MCP server**. The token stays in DSH creden
 
 **Requires**:
 
-- DSH desktop with declared compatibility `>=0.2.2-rc.5 <0.2.3-0`; local verification baseline `0.2.2-rc.5`.
+- DSH desktop with declared compatibility `>=0.2.2-rc.2 <0.3.0-0`; local verification baseline `0.2.2-rc.5`.
 - Node `>=24.9.0`.
 - Host services `credentials`, `tools`, `mcpManager`, and the Settings client capability.
 
@@ -166,7 +166,7 @@ Two design points:
 
 ## Compatibility
 
-- DSH: `>=0.2.2-rc.5 <0.2.3-0`; `0.3.0` remains rejected until verified.
+- DSH: `>=0.2.2-rc.2 <0.3.0-0`; `0.3.0` remains rejected until verified.
 - Node: `>=24.9.0`.
 - Cordis peer: `>=4.0.1 <5.0.0`.
 - Default tool names are `mcp__github__<raw_name>`; a custom `serverName` produces `mcp__<serverName>__<raw_name>`.

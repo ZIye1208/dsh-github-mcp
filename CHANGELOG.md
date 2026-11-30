@@ -1,5 +1,12 @@
 # Changelog
 
+## [Unreleased]
+
+### 兼容性
+
+- DSH 版本门放宽为 `>=0.2.2-rc.2 <0.3.0-0`：`0.2.2-rc.2` 起所需的 Settings、Remote 与 `mcpManager` API 已齐全，`0.2.3-alpha/stable` 不再被 `<0.2.3-0` 误拦；`0.3.0` 在完成验证前仍拒绝。
+- 本次只调整声明兼容范围，不改运行时代码；已发布的 `0.4.0` 保持不变，新范围从下一次发版起生效。
+
 ## [0.4.0] - 2026-11-26
 
 P1 架构修复：非密钥配置迁入 Settings/volatile Config，Secret 仍走 credentials；移除 hint 可选依赖并重建可复现测试/CI。

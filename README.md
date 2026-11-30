@@ -23,7 +23,7 @@
 
 **前置**：
 
-- DSH 桌面端声明兼容 `>=0.2.2-rc.5 <0.2.3-0`；本地验证基线是 `0.2.2-rc.5`。
+- DSH 桌面端声明兼容 `>=0.2.2-rc.2 <0.3.0-0`；本地验证基线是 `0.2.2-rc.5`。
 - Node `>=24.9.0`。
 - 宿主提供 `credentials`、`tools`、`mcpManager` 与 Settings 客户端能力。
 
@@ -166,7 +166,7 @@ Select-String -Path "$env:USERPROFILE\.dsh\profiles\desktop\package.json" -Patte
 
 ## 兼容性
 
-- DSH：`>=0.2.2-rc.5 <0.2.3-0`；`0.3.0` 未核验前继续拒绝。
+- DSH：`>=0.2.2-rc.2 <0.3.0-0`；`0.3.0` 未核验前继续拒绝。
 - Node：`>=24.9.0`。
 - Cordis peer：`>=4.0.1 <5.0.0`。
 - 默认工具名为 `mcp__github__<raw_name>`；自定义 `serverName` 后变为 `mcp__<serverName>__<raw_name>`。
