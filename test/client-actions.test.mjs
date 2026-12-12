@@ -192,6 +192,7 @@ function createHarness(options = {}) {
   }
 
   let managerStream = null;
+  const probeQueue = [...(options.probeResponses ?? [])];
   const ctx = {
     locale: { bind: () => (key) => key, register: () => () => {} },
     effect: (fn) => {
@@ -270,12 +271,14 @@ function createHarness(options = {}) {
         probe: async (name, signal) => {
           probeCalls.push({ name, signal });
           if (options.probeGate) await options.probeGate;
+          const queued = probeQueue.shift();
+          if (queued !== undefined) return { ok: true, value: queued };
           if (options.probeError) {
             return {
               ok: true,
               value: {
                 ok: false,
-                stage: "connect",
+                stage: options.probeStage ?? "connect",
                 closeConfirmed: false,
                 message: options.probeError,
               },
@@ -650,7 +653,7 @@ test("测试连接使用 manager probe，只展示白名单结果", async () => 
   await harness.unmount();
 });
 
-test("probe 失败不显示原始 message", async () => {
+test("probe 失败展示脱敏后的原因，不泄露凭据与请求头", async () => {
   const harness = createHarness({ probeError: "Authorization: Bearer ghp_secret" });
   let tree = await harness.start();
   await button(tree, "testConnection").props.onClick();
@@ -659,8 +662,76 @@ test("probe 失败不显示原始 message", async () => {
 
   const serialized = JSON.stringify(tree);
   assert.ok(collect(tree).some((text) => text.includes("probeFailed")));
+  assert.ok(serialized.includes("[REDACTED]"));
   assert.ok(!serialized.includes("ghp_secret"));
   assert.ok(!serialized.includes("Authorization"));
+  assert.equal(harness.probeCalls.length, 1);
+  await harness.unmount();
+});
+
+test("工具列表阶段超时会自动重试一次并成功", async () => {
+  const harness = createHarness({
+    probeResponses: [
+      {
+        ok: false,
+        stage: "list",
+        closeConfirmed: true,
+        durationMs: 10000,
+        message: "mcp-client(github): list: MCP operation timed out",
+      },
+      { ok: true, durationMs: 2400, toolNames: ["repo_one"], closeConfirmed: true },
+    ],
+  });
+  let tree = await harness.start();
+  await button(tree, "testConnection").props.onClick();
+  await flush();
+  tree = harness.render();
+
+  assert.equal(harness.probeCalls.length, 2);
+  const texts = collect(tree);
+  assert.ok(texts.some((text) => text.includes("probeSuccessRetried")));
+  assert.ok(texts.some((text) => text.includes("2400 ms")));
+  await harness.unmount();
+});
+
+test("重试后仍超时则展示阶段、耗时、脱敏原因与重试标记", async () => {
+  const timedOut = {
+    ok: false,
+    stage: "list",
+    closeConfirmed: true,
+    durationMs: 10000,
+    message: "mcp-client(github): list: MCP operation timed out",
+  };
+  const harness = createHarness({ probeResponses: [timedOut, timedOut] });
+  let tree = await harness.start();
+  await button(tree, "testConnection").props.onClick();
+  await flush();
+  tree = harness.render();
+
+  assert.equal(harness.probeCalls.length, 2);
+  const texts = collect(tree);
+  assert.ok(texts.some((text) => text.includes("probeListFailed")));
+  assert.ok(texts.some((text) => text.includes("10000 ms")));
+  assert.ok(texts.some((text) => text.includes("MCP operation timed out")));
+  assert.ok(texts.some((text) => text.includes("probeRetryFailed")));
+  await harness.unmount();
+});
+
+test("确定性失败（401）不重试，直接展示状态码", async () => {
+  const harness = createHarness({
+    probeResponses: [
+      { ok: false, stage: "list", closeConfirmed: true, durationMs: 820, message: "HTTP 401 Unauthorized" },
+    ],
+  });
+  let tree = await harness.start();
+  await button(tree, "testConnection").props.onClick();
+  await flush();
+  tree = harness.render();
+
+  assert.equal(harness.probeCalls.length, 1);
+  const texts = collect(tree);
+  assert.ok(texts.some((text) => text.includes("401")));
+  assert.ok(!texts.some((text) => text.includes("probeRetryFailed")));
   await harness.unmount();
 });
 

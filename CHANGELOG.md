@@ -1,11 +1,24 @@
 # Changelog
 
-## [Unreleased]
+## [0.4.1] - 2026-12-13
+
+适配 DSH `0.3.0-rc.1`：修复「测试连接」误报，并把版本门放宽到 `0.3.x`。
+
+### 修复
+
+- 「测试连接」不再把探测超时误报成配置或 token 故障（#1）：失败时展示脱敏并截断后的真实原因（如 `MCP operation timed out`、`401`、`429`）与本次探测耗时，不再只给一句「工具列表阶段失败」。
+- 探测超时后自动重试一次：`mcpManager.probe()` 的 connect + tools/list 共享内核 10 s 总预算，而 GitHub 远端握手常贴着上限；探测只读且幂等，重试能吃掉大部分网络抖动。用户取消、401/429 等确定性失败不重试，首次探测未确认关闭时不重试（避免撞上 `cleanup incomplete`）。
 
 ### 兼容性
 
-- DSH 版本门放宽为 `>=0.2.2-rc.2 <0.3.0-0`：`0.2.2-rc.2` 起所需的 Settings、Remote 与 `mcpManager` API 已齐全，`0.2.3-alpha/stable` 不再被 `<0.2.3-0` 误拦；`0.3.0` 在完成验证前仍拒绝。
-- 本次只调整声明兼容范围，不改运行时代码；已发布的 `0.4.0` 保持不变，新范围从下一次发版起生效。
+- DSH 版本门改为 `>=0.2.2-rc.5 <0.4.0-0`：下限保留实测基线 `0.2.2-rc.5`，向上放行 `0.3.x`，`0.4.0` 及以上仍拒绝。
+- DSH 用 `semver.satisfies(version, range, { includePrerelease: true })` 判定版本门，所以 `0.3.0-rc.1` 这类预发布也在放行范围内；`0.4.0-0` 及其以上（含 `0.4.0` 的任何预发布）仍被拒绝。
+- `0.3.x` 只做了 API 面与单元测试层面的核对，未在真机 `0.3.x` 上跑过连接；发现差异请提 issue。
+
+### 测试
+
+- `test/client-actions.test.mjs`：新增「超时自动重试一次并成功」「重试后仍超时」「401 不重试」「失败原因脱敏」四例，用例 22 → 26、断言 62 → 75。
+- `test/patch.test.mjs`：版本门断言更新为 `>=0.2.2-rc.5 <0.4.0-0`，`package-lock` 版本改为与 `package.json` 直接比对，不再写死。
 
 ## [0.4.0] - 2026-11-26
 
@@ -132,6 +145,7 @@ P0 安全止血：不迁移配置存储，不改变 `mcp__github__*` 工具名�
 
 0.2.0 及更早的作者版本没有 CHANGELOG。仓库首个提交 `d36675d` 是 0.2.0 的文档修正。
 
+[0.4.1]: https://github.com/ZIye1208/dsh-github-mcp/releases/tag/v0.4.1
 [0.4.0]: https://github.com/ZIye1208/dsh-github-mcp/releases/tag/v0.4.0
 [0.3.2]: https://github.com/ZIye1208/dsh-github-mcp/compare/v0.3.1...v0.3.2
 [0.3.1]: https://github.com/ZIye1208/dsh-github-mcp/releases/tag/v0.3.1

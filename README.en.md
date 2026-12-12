@@ -10,7 +10,7 @@ Connect DSH to the **official GitHub MCP server**. The token stays in DSH creden
 
 ## What it fixes
 
-| | Manual bridge (0.2.0) | This version (0.4.0) |
+| | Manual bridge (0.2.0) | This version (0.4.1) |
 |---|---|---|
 | Token source | plugin parses YAML itself | host `credentials` via `${credential:GITHUB_TOKEN}` |
 | After changing the token | restart DSH | mcp-client reconnects automatically |
@@ -23,7 +23,7 @@ Connect DSH to the **official GitHub MCP server**. The token stays in DSH creden
 
 **Requires**:
 
-- DSH desktop with declared compatibility `>=0.2.2-rc.2 <0.3.0-0`; local verification baseline `0.2.2-rc.5`.
+- DSH desktop with declared compatibility `>=0.2.2-rc.5 <0.4.0-0`; local verification baseline `0.2.2-rc.5`.
 - Node `>=24.9.0`.
 - Host services `credentials`, `tools`, `mcpManager`, and the Settings client capability.
 
@@ -36,7 +36,7 @@ dsh plugin --profile desktop add dsh-github-mcp
 Pin the version:
 
 ```powershell
-dsh plugin --profile desktop add dsh-github-mcp@0.4.0 --save-exact
+dsh plugin --profile desktop add dsh-github-mcp@0.4.1 --save-exact
 ```
 
 ### Option 2: the Plugins page
@@ -54,7 +54,7 @@ dsh plugin --profile desktop add dsh-github-mcp@0.4.0 --save-exact
 
 ```powershell
 # npm
-dsh plugin --profile desktop add dsh-github-mcp@0.4.0 --save-exact
+dsh plugin --profile desktop add dsh-github-mcp@0.4.1 --save-exact
 
 # local directory
 dsh plugin --profile desktop add H:/path/to/dsh-github-mcp
@@ -109,7 +109,8 @@ After changing toolsets or read-only mode, **open a new session** to see the new
 **Test connection** is a user action that calls public `mcpManager.probe(serverName)`. It performs MCP negotiation, lists tools, and closes an independent connection without touching the live connection.
 
 - Success shows duration, tool count, and whether closure was confirmed.
-- Failure shows only a stage and generic text, never raw `message` / `cleanupError`.
+- Failure shows the stage, this attempt's duration, and a redacted, truncated reason (e.g. `MCP operation timed out`, `401`, `429`); `cleanupError` is never shown.
+- A timeout (connect and tools/list share one 10 s kernel probe budget) triggers exactly one automatic retry; cancellations and deterministic failures such as 401/429 are not retried.
 - It is not exposed as a model tool.
 
 ## How it works
@@ -160,13 +161,13 @@ Two design points:
 | Where is the token stored | `~/.dsh/.credentials.yaml`. On POSIX the host creates mode `0600` with directory `0700`; Windows depends on ACLs and is not equivalent to POSIX permissions. The file is plaintext YAML |
 | Who can read it | Usually any local program running as your user; this is inherent to local credentials |
 | Can the model see the token | No. `github_token_status` only calls `describe()`, never resolves the PAT, never returns a mask, and never accesses the network |
-| Can logs or UI errors contain it | Logs are redacted and bounded; UI never echoes remote `error.message`; probe output is allow-listed |
+| Can logs or UI errors contain it | Logs are redacted and bounded; the UI never echoes remote `error.message`, and a failed probe only shows a redacted, truncated reason |
 | Network destinations | The main plugin only connects to `https://api.githubcopilot.com/mcp/`; the status tool is offline and the probe reuses the same registered configuration |
 | Is hint still installed | No. `dsh-github-mcp-hint` was removed from the main package to avoid its legacy environment-variable token path and extra direct browser API calls |
 
 ## Compatibility
 
-- DSH: `>=0.2.2-rc.2 <0.3.0-0`; `0.3.0` remains rejected until verified.
+- DSH: `>=0.2.2-rc.5 <0.4.0-0`; allows 0.2.x and 0.3.x from `0.2.2-rc.5` (including prereleases such as `0.3.0-rc.1`), still rejects `0.4.0` and newer.
 - Node: `>=24.9.0`.
 - Cordis peer: `>=4.0.1 <5.0.0`.
 - Default tool names are `mcp__github__<raw_name>`; a custom `serverName` produces `mcp__<serverName>__<raw_name>`.

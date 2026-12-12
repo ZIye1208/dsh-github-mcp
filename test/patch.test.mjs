@@ -76,14 +76,14 @@ test("主包不再安装 hint 可选依赖", () => {
 test("清单声明 schemastery 与 DSH/Node 兼容范围", () => {
   assert.equal(pkg.dependencies?.["@deepseek-ai/schemastery"], "~3.19.0");
   assert.equal(pkg.engines.node, ">=24.9.0");
-  assert.equal(pkg.engines.dsh, ">=0.2.2-rc.2 <0.3.0-0");
+  assert.equal(pkg.engines.dsh, ">=0.2.2-rc.5 <0.4.0-0");
   assert.match(host, /export const Config\s*=\s*Schema\.object\(/);
 });
 
 test("package-lock 与清单版本、依赖一致", () => {
   const lock = JSON.parse(readFileSync(new URL("../package-lock.json", import.meta.url), "utf8"));
-  assert.equal(lock.version, "0.4.0");
+  assert.equal(lock.version, pkg.version);
   assert.equal(lock.packages[""].dependencies?.["@deepseek-ai/schemastery"], "~3.19.0");
-  assert.equal(lock.packages[""].engines?.dsh, ">=0.2.2-rc.2 <0.3.0-0");
+  assert.equal(lock.packages[""].engines?.dsh, ">=0.2.2-rc.5 <0.4.0-0");
   assert.equal(lock.packages[""].optionalDependencies?.["dsh-github-mcp-hint"], undefined);
 });

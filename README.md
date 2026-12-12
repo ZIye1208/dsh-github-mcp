@@ -10,7 +10,7 @@
 
 ## 它解决的问题
 
-| | 手工桥接（0.2.0） | 本版本（0.4.0） |
+| | 手工桥接（0.2.0） | 本版本（0.4.1） |
 |---|---|---|
 | token 从哪来 | 插件自己 parse YAML 文件 | 宿主 `credentials` 服务的 `${credential:GITHUB_TOKEN}` 模板 |
 | 改 token 后 | 必须重启 DSH | 写进凭据中心，mcp-client 自动重连 |
@@ -23,7 +23,7 @@
 
 **前置**：
 
-- DSH 桌面端声明兼容 `>=0.2.2-rc.2 <0.3.0-0`；本地验证基线是 `0.2.2-rc.5`。
+- DSH 桌面端声明兼容 `>=0.2.2-rc.5 <0.4.0-0`；本地验证基线是 `0.2.2-rc.5`。
 - Node `>=24.9.0`。
 - 宿主提供 `credentials`、`tools`、`mcpManager` 与 Settings 客户端能力。
 
@@ -36,7 +36,7 @@ dsh plugin --profile desktop add dsh-github-mcp
 钉住版本：
 
 ```powershell
-dsh plugin --profile desktop add dsh-github-mcp@0.4.0 --save-exact
+dsh plugin --profile desktop add dsh-github-mcp@0.4.1 --save-exact
 ```
 
 ### 方式二：插件页添加
@@ -54,7 +54,7 @@ dsh plugin --profile desktop add dsh-github-mcp@0.4.0 --save-exact
 
 ```powershell
 # npm
-dsh plugin --profile desktop add dsh-github-mcp@0.4.0 --save-exact
+dsh plugin --profile desktop add dsh-github-mcp@0.4.1 --save-exact
 
 # 本地目录
 dsh plugin --profile desktop add H:/path/to/dsh-github-mcp
@@ -109,7 +109,8 @@ Select-String -Path "$env:USERPROFILE\.dsh\profiles\desktop\package.json" -Patte
 「测试连接」是用户主动操作，调用公共 `mcpManager.probe(serverName)`：独立完成 MCP 协商、列出工具并关闭连接，不触碰正在使用的 live 连接。
 
 - 成功显示耗时、工具数与是否确认关闭。
-- 失败只显示阶段和通用提示，不回显原始 `message` / `cleanupError`。
+- 失败显示阶段、本次耗时和脱敏并截断后的原因（如 `MCP operation timed out`、`401`、`429`），不回显 `cleanupError`。
+- 超时（内核一次 probe 的 connect + tools/list 共享 10 s 预算）会自动重试一次；取消与 401/429 等确定性失败不重试。
 - 该操作不暴露为模型工具。
 
 ## 工作原理
@@ -160,13 +161,13 @@ Select-String -Path "$env:USERPROFILE\.dsh\profiles\desktop\package.json" -Patte
 | token 存在哪 | `~/.dsh/.credentials.yaml`。POSIX 上宿主以 `0600` 文件、`0700` 目录创建；Windows 依赖 ACL，不能承诺等同于 POSIX 权限。磁盘上是明文 YAML |
 | 谁能读到 | 同机、同用户身份运行的程序通常可读，这是本地凭据的固有限制 |
 | 模型能看到 token 吗 | 不能。`github_token_status` 只调用 `describe()`，不 `resolve()` PAT，不返回掩码，不访问网络 |
-| 日志和 UI 错误里会有 token 吗 | 插件日志脱敏并限长；UI 不回显远端 `error.message`；probe 只显示白名单结果 |
+| 日志和 UI 错误里会有 token 吗 | 插件日志脱敏并限长；UI 不回显远端 `error.message`，探测失败只展示脱敏并截断后的原因 |
 | 会外联到哪 | 主插件只连接 `https://api.githubcopilot.com/mcp/`；状态工具不联网，测试连接也复用 manager 的同一注册配置 |
 | 主包还安装 hint 吗 | 不安装。`dsh-github-mcp-hint` 已从主包移除，避免旧的环境变量 token 链路和额外前端直连 |
 
 ## 兼容性
 
-- DSH：`>=0.2.2-rc.2 <0.3.0-0`；`0.3.0` 未核验前继续拒绝。
+- DSH：`>=0.2.2-rc.5 <0.4.0-0`；放行 `0.2.2-rc.5` 起的 0.2.x 与 0.3.x（含 `0.3.0-rc.1` 这类预发布），`0.4.0` 及以上仍拒绝。
 - Node：`>=24.9.0`。
 - Cordis peer：`>=4.0.1 <5.0.0`。
 - 默认工具名为 `mcp__github__<raw_name>`；自定义 `serverName` 后变为 `mcp__<serverName>__<raw_name>`。
