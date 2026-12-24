@@ -80,7 +80,11 @@ test("ready 态从 Settings view 渲染完整设置表单", async () => {
   const exports = definition.factory(require);
   const registered = [];
   let dictionary = null;
-  exports.apply({
+  const ctx = {
+    inject: (_names, fn) => {
+      fn(ctx);
+      return { dispose() {} };
+    },
     locale: {
       bind: () => (key) => dictionary?.[key] ?? key,
       register: (_ns, table) => {
@@ -96,7 +100,8 @@ test("ready 态从 Settings view 渲染完整设置表单", async () => {
         return () => {};
       },
     },
-  });
+  };
+  exports.apply(ctx);
 
   stateIndex = 0;
   const tree = registered[0].component();

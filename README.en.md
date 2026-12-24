@@ -10,7 +10,7 @@ Connect DSH to the **official GitHub MCP server**. The token stays in DSH creden
 
 ## What it fixes
 
-| | Manual bridge (0.2.0) | This version (0.4.1) |
+| | Manual bridge (0.2.0) | This version (0.4.2) |
 |---|---|---|
 | Token source | plugin parses YAML itself | host `credentials` via `${credential:GITHUB_TOKEN}` |
 | After changing the token | restart DSH | mcp-client reconnects automatically |
@@ -23,7 +23,7 @@ Connect DSH to the **official GitHub MCP server**. The token stays in DSH creden
 
 **Requires**:
 
-- DSH desktop with declared compatibility `>=0.2.2-rc.5 <0.4.0-0`; local verification baseline `0.2.2-rc.5`.
+- DSH desktop with declared compatibility `>=0.2.2-rc.5 <0.5.0-0`; local verification baseline `0.2.2-rc.5`, with an API check against `0.4.0-alpha.1`.
 - Node `>=24.9.0`.
 - Host services `credentials`, `tools`, `mcpManager`, and the Settings client capability.
 
@@ -36,7 +36,7 @@ dsh plugin --profile desktop add dsh-github-mcp
 Pin the version:
 
 ```powershell
-dsh plugin --profile desktop add dsh-github-mcp@0.4.1 --save-exact
+dsh plugin --profile desktop add dsh-github-mcp@0.4.2 --save-exact
 ```
 
 ### Option 2: the Plugins page
@@ -54,7 +54,7 @@ dsh plugin --profile desktop add dsh-github-mcp@0.4.1 --save-exact
 
 ```powershell
 # npm
-dsh plugin --profile desktop add dsh-github-mcp@0.4.1 --save-exact
+dsh plugin --profile desktop add dsh-github-mcp@0.4.2 --save-exact
 
 # local directory
 dsh plugin --profile desktop add H:/path/to/dsh-github-mcp
@@ -167,7 +167,7 @@ Two design points:
 
 ## Compatibility
 
-- DSH: `>=0.2.2-rc.5 <0.4.0-0`; allows 0.2.x and 0.3.x from `0.2.2-rc.5` (including prereleases such as `0.3.0-rc.1`), still rejects `0.4.0` and newer.
+- DSH: `>=0.2.2-rc.5 <0.5.0-0`; allows 0.2.x, 0.3.x and 0.4.x from `0.2.2-rc.5` (including prereleases). The client probes both Cordis `remote:*` (0.4.0+) and legacy `remote.*` injection branches; whichever becomes ready first mounts, and only once.
 - Node: `>=24.9.0`.
 - Cordis peer: `>=4.0.1 <5.0.0`.
 - Default tool names are `mcp__github__<raw_name>`; a custom `serverName` produces `mcp__<serverName>__<raw_name>`.

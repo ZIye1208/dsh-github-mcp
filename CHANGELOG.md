@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.4.2] - 2026-12-24
+
+适配 DSH `0.4.0`：放宽版本门到 `0.4.x`，并让设置页客户端同时兼容新旧 Cordis 关联服务名。
+
+### 修复
+
+- 设置页在混合版本上找不到远程服务：`0.4.0` 起 Cordis 关联服务键由 `remote.<namespace>` 改为 `remote:<namespace>`，旧写法只处于临时兼容期；而 `0.3.x` 只认点号。客户端改为根注入只保留 `remote`，`apply` 内分别等待 `remote:*` 与 `remote.*` 两组依赖，先就绪的一组调用 `mount`，回收另一分支并保证只注册一次。
+- DSH 版本门改为 `>=0.2.2-rc.5 <0.5.0-0`：放行已核对的 `0.4.0-alpha.1` 与 `0.4.x` 预发布，同时保留 `0.3.x` 的点号分支；`0.5.0` 及以上不再由本版本声明兼容。
+- 客户端调用面按 `0.4.0-alpha.1` 核验：`mcpManager.watch(signal)` / `probe(name, signal?)`、Settings 的 `describe` / `mutate`、credentials 的 `describe` / `set` / `unset` 与 Host 注册接口均保留。
+
+### 测试
+
+- `test/client.test.mjs`：1 例扩为 4 例，覆盖根注入契约、0.4.x 冒号分支先就绪、0.3.x 点号分支先就绪，以及同步就绪时只注册一套。
+- `test/client-actions.test.mjs` 与 `test/client.render.test.mjs` 的 ctx 桩补上 `inject()`；`test/patch.test.mjs` 的 engines 断言更新为 `>=0.2.2-rc.5 <0.5.0-0`，并校验 `package-lock` 版本与清单一致。
+- 全部 75 例通过；另用 Cordis `4.2.1` 与 `4.2.2-alpha.3` 的独立上下文加载真实客户端脚本，核对旧点号、新冒号环境都只挂载一次，并确认两条路径的 `ctx.remote.credentials` 属性解析正常。
+
 ## [0.4.1] - 2026-12-13
 
 适配 DSH `0.3.0-rc.1`：修复「测试连接」误报，并把版本门放宽到 `0.3.x`。
@@ -145,6 +161,7 @@ P0 安全止血：不迁移配置存储，不改变 `mcp__github__*` 工具名�
 
 0.2.0 及更早的作者版本没有 CHANGELOG。仓库首个提交 `d36675d` 是 0.2.0 的文档修正。
 
+[0.4.2]: https://github.com/ZIye1208/dsh-github-mcp/releases/tag/v0.4.2
 [0.4.1]: https://github.com/ZIye1208/dsh-github-mcp/releases/tag/v0.4.1
 [0.4.0]: https://github.com/ZIye1208/dsh-github-mcp/releases/tag/v0.4.0
 [0.3.2]: https://github.com/ZIye1208/dsh-github-mcp/compare/v0.3.1...v0.3.2

@@ -10,7 +10,7 @@
 
 ## 它解决的问题
 
-| | 手工桥接（0.2.0） | 本版本（0.4.1） |
+| | 手工桥接（0.2.0） | 本版本（0.4.2） |
 |---|---|---|
 | token 从哪来 | 插件自己 parse YAML 文件 | 宿主 `credentials` 服务的 `${credential:GITHUB_TOKEN}` 模板 |
 | 改 token 后 | 必须重启 DSH | 写进凭据中心，mcp-client 自动重连 |
@@ -23,7 +23,7 @@
 
 **前置**：
 
-- DSH 桌面端声明兼容 `>=0.2.2-rc.5 <0.4.0-0`；本地验证基线是 `0.2.2-rc.5`。
+- DSH 桌面端声明兼容 `>=0.2.2-rc.5 <0.5.0-0`；本地验证基线是 `0.2.2-rc.5`，并对 `0.4.0-alpha.1` 做 API 核对。
 - Node `>=24.9.0`。
 - 宿主提供 `credentials`、`tools`、`mcpManager` 与 Settings 客户端能力。
 
@@ -36,7 +36,7 @@ dsh plugin --profile desktop add dsh-github-mcp
 钉住版本：
 
 ```powershell
-dsh plugin --profile desktop add dsh-github-mcp@0.4.1 --save-exact
+dsh plugin --profile desktop add dsh-github-mcp@0.4.2 --save-exact
 ```
 
 ### 方式二：插件页添加
@@ -54,7 +54,7 @@ dsh plugin --profile desktop add dsh-github-mcp@0.4.1 --save-exact
 
 ```powershell
 # npm
-dsh plugin --profile desktop add dsh-github-mcp@0.4.1 --save-exact
+dsh plugin --profile desktop add dsh-github-mcp@0.4.2 --save-exact
 
 # 本地目录
 dsh plugin --profile desktop add H:/path/to/dsh-github-mcp
@@ -167,7 +167,7 @@ Select-String -Path "$env:USERPROFILE\.dsh\profiles\desktop\package.json" -Patte
 
 ## 兼容性
 
-- DSH：`>=0.2.2-rc.5 <0.4.0-0`；放行 `0.2.2-rc.5` 起的 0.2.x 与 0.3.x（含 `0.3.0-rc.1` 这类预发布），`0.4.0` 及以上仍拒绝。
+- DSH：`>=0.2.2-rc.5 <0.5.0-0`；放行 `0.2.2-rc.5` 起的 0.2.x、0.3.x 与 0.4.x（含预发布）。客户端同时对 Cordis 的 `remote:*`（0.4.0 起）与 `remote.*`（旧版）注入分支做启动探测，先就绪的一套生效，只注册一次。
 - Node：`>=24.9.0`。
 - Cordis peer：`>=4.0.1 <5.0.0`。
 - 默认工具名为 `mcp__github__<raw_name>`；自定义 `serverName` 后变为 `mcp__<serverName>__<raw_name>`。

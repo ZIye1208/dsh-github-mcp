@@ -194,6 +194,10 @@ function createHarness(options = {}) {
   let managerStream = null;
   const probeQueue = [...(options.probeResponses ?? [])];
   const ctx = {
+    inject: (_names, fn) => {
+      fn(ctx);
+      return { dispose() {} };
+    },
     locale: { bind: () => (key) => key, register: () => () => {} },
     effect: (fn) => {
       const dispose = fn();
